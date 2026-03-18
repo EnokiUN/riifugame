@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://5fd0ku762fpw"]
+
+[ext_resource type="Script" uid="uid://bdrkbr73snbr1" path="res://Scripts/player_projectile.gd" id="1_2f6ks"]
+[ext_resource type="Texture2D" uid="uid://bob1alu53l0wy" path="res://Assets/projectile.png" id="2_2f6ks"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_gbc2j"]
+bounce = 0.8
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_314jq"]
+radius = 28.62
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_2f6ks"]
+particle_flag_disable_z = true
+spread = 36.529
+initial_velocity_min = -100.0
+initial_velocity_max = 100.0
+scale_min = 0.049999997
+scale_max = 0.099999994
+
+[node name="PlayerProjectile" type="RigidBody2D" unique_id=661869809]
+collision_layer = 2
+collision_mask = 2
+physics_material_override = SubResource("PhysicsMaterial_gbc2j")
+gravity_scale = 0.0
+script = ExtResource("1_2f6ks")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1191282744]
+position = Vector2(2, -2)
+shape = SubResource("CircleShape2D_314jq")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=4507481]
+position = Vector2(3, 2)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_2f6ks")
+
+[node name="Trail" type="GPUParticles2D" parent="." unique_id=961779588]
+unique_name_in_owner = true
+amount = 20
+texture = ExtResource("2_2f6ks")
+lifetime = 1.39
+process_material = SubResource("ParticleProcessMaterial_2f6ks")
+
+[node name="Lifetime" type="Timer" parent="." unique_id=1126824860]
+unique_name_in_owner = true
+wait_time = 5.0
+autostart = true
+
+[connection signal="timeout" from="Lifetime" to="." method="_on_lifetime_timeout"]

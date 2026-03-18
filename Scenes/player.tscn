@@ -1,0 +1,166 @@
+[gd_scene format=3 uid="uid://cguyoloob1rk3"]
+
+[ext_resource type="Script" uid="uid://8vl36pu5ruds" path="res://Scripts/player.gd" id="1_cvnsp"]
+[ext_resource type="Texture2D" uid="uid://c4ip53mgcpqto" path="res://Assets/sheep.png" id="1_v0iea"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_i3pqv"]
+radius = 47.24
+
+[sub_resource type="Shader" id="Shader_cvnsp"]
+code = "shader_type canvas_item;
+
+uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_nearest;
+const vec3[] allowed_colours = { vec3(0.597, 0.894, 0.312), vec3(1.0, 0.0, 0.0) };
+instance uniform int allow_bitmap = 0;
+
+void vertex() {
+}
+
+void fragment() {
+	vec4 c = textureLod(screen_texture, SCREEN_UV, 0.0).rgba;
+	for(int i = 0; i < 2; i++) {
+		if(((allow_bitmap >> i) & 1) == 1 && distance(c.rgb, allowed_colours[i]) < .25) {
+			COLOR = c;
+			break;
+		}
+		else {
+			float colourfullness = (c.r + c.g + c.b) / 3.0 * c.a;
+			COLOR.rgb = vec3(colourfullness, colourfullness, colourfullness);
+		}
+	}
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6t5aa"]
+shader = SubResource("Shader_cvnsp")
+
+[sub_resource type="Animation" id="Animation_cvnsp"]
+length = 0.001
+tracks/0/type = "bezier"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:scale:x")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0.25, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/1/type = "bezier"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:scale:y")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0.25, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sprite:region_rect:position:x")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="Animation_6t5aa"]
+resource_name = "shoot"
+tracks/0/type = "bezier"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:scale:x")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0),
+"points": PackedFloat32Array(0.25, -0.25, 0, 0.25, 0, 0.3, -0.022222225, 0.041666668, 0, 0, 0.15, -0.083333336, 0.050000004, 0, 0, 0.25, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0, 0.2, 0.36666667, 0.6)
+}
+tracks/1/type = "bezier"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:scale:y")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0),
+"points": PackedFloat32Array(0.25, -0.25, 0, 0.25, 0, 0.3, -0.022222225, 0.041666668, 0, 0, 0.05, -0.083333336, 0.050000004, 0, 0, 0.25, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0, 0.2, 0.36666667, 0.6)
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sprite:region_rect:position:x")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0.2, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [418.0, 0.0]
+}
+tracks/3/type = "method"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0.33333334),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"shoot"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_vgqql"]
+_data = {
+&"RESET": SubResource("Animation_cvnsp"),
+&"shoot": SubResource("Animation_6t5aa")
+}
+
+[node name="Player" type="CharacterBody2D" unique_id=588780465 groups=["player"]]
+script = ExtResource("1_cvnsp")
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=508883219]
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("1_v0iea")
+region_enabled = true
+region_rect = Rect2(0, 0, 418, 370)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=329940352]
+shape = SubResource("CircleShape2D_i3pqv")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=247404766]
+
+[node name="Control" type="CanvasLayer" parent="Camera2D" unique_id=368851484]
+
+[node name="Shader" type="ColorRect" parent="Camera2D/Control" unique_id=1745068340]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_6t5aa")
+instance_shader_parameters/allow_bitmap = 0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="ShootCooldown" type="Timer" parent="." unique_id=1890068277]
+unique_name_in_owner = true
+wait_time = 0.6
+one_shot = true
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=832509900]
+libraries/ = SubResource("AnimationLibrary_vgqql")
+
+[node name="Timer" type="Timer" parent="." unique_id=198644596]
